@@ -11,6 +11,7 @@ config.color_schemes = {
     cursor_border = '#ffffff',
     selection_bg = '#323842',
     selection_fg = '#d7dae0',
+    scrollbar_thumb = '#4f5666',
     ansi = {
       '#282c34', -- 0: black
       '#be5046', -- 1: red (Dark Red)
@@ -105,7 +106,7 @@ config.initial_rows = 35
 -- Styling and Aesthetics (Solid background, no transparency/blur)
 config.window_padding = {
   left = 12,
-  right = 12,
+  right = 18, -- Scroll bar width
   top = 12,
   bottom = 12,
 }
@@ -115,6 +116,8 @@ config.window_decorations = "TITLE|RESIZE"
 config.use_fancy_tab_bar = true -- Modern tab design with close buttons
 config.tab_bar_at_bottom = false
 config.hide_tab_bar_if_only_one_tab = false
+config.enable_scroll_bar = true
+config.min_scroll_bar_height = '1.5cell'
 
 -- Customize fancy tab bar frame background to blend with terminal color
 config.window_frame = {
