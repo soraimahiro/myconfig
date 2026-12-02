@@ -1,0 +1,108 @@
+# Ghostty config, ported from ~/.wezterm.lua
+#
+# On macOS Ghostty loads ~/.config/ghostty/config.ghostty first and then
+# ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty.
+# chezmoi makes the second one a symlink to this file, so this file is read
+# twice there. Every setting below is safe to apply twice.
+
+# --- One Dark Pro Night Flat ------------------------------------------------
+foreground = #abb2bf
+background = #16191d
+cursor-color = #ffffff
+cursor-text = #16191d
+selection-background = #323842
+selection-foreground = #d7dae0
+
+# 0-7: normal, 8-15: bright
+palette = 0=#282c34
+palette = 1=#be5046
+palette = 2=#98c379
+palette = 3=#d19a66
+palette = 4=#61afef
+palette = 5=#c678dd
+palette = 6=#56b6c2
+palette = 7=#abb2bf
+palette = 8=#5c6370
+palette = 9=#e06c75
+palette = 10=#b5e28c
+palette = 11=#e5c07b
+palette = 12=#7ec2ff
+palette = 13=#d68fed
+palette = 14=#6cd8e6
+palette = 15=#ffffff
+
+# --- Background image -------------------------------------------------------
+# WezTerm blended the image at 0.2 opacity after darkening it to 0.08
+# brightness. Ghostty has no brightness setting, so a low opacity does the
+# same job. Raise it if the image is too faint.
+background-image = {{ .chezmoi.homeDir }}/Pictures/wallpaper/106850359_p0.png
+background-image-opacity = 0.05
+background-image-fit = cover
+background-image-position = center
+background-image-repeat = false
+
+# --- Font -------------------------------------------------------------------
+# The empty value clears the list, so loading this file twice doesn't
+# add the fallbacks twice.
+font-family = ""
+font-family = JetBrainsMono Nerd Font
+font-family = JetBrains Mono
+font-family = Fira Code
+font-family = Hack
+font-family = Menlo
+font-family = SF Mono
+font-size = 14.5
+
+# --- Window -----------------------------------------------------------------
+window-width = 120
+window-height = 35
+window-padding-x = 12
+window-padding-y = 12
+window-padding-color = extend
+
+# Title bar uses the terminal background, like WezTerm's window_frame.
+macos-titlebar-style = transparent
+scrollbar = system
+
+# --- Zellij-like modes (key tables) -----------------------------------------
+# Ctrl+p: PANE mode, Ctrl+t: TAB mode.
+# Exit a mode with Escape, Enter, or the same Ctrl key again.
+# Unbound keys still go to the terminal while a mode is active.
+keybind = ctrl+p=activate_key_table:pane
+keybind = ctrl+t=activate_key_table:tab
+
+# PANE mode
+keybind = pane/
+keybind = pane/d=new_split:down
+keybind = chain=deactivate_key_table
+keybind = pane/n=new_split:right
+keybind = chain=deactivate_key_table
+keybind = pane/r=new_split:right
+keybind = chain=deactivate_key_table
+keybind = pane/x=close_surface
+keybind = chain=deactivate_key_table
+keybind = pane/h=goto_split:left
+keybind = pane/j=goto_split:down
+keybind = pane/k=goto_split:up
+keybind = pane/l=goto_split:right
+keybind = pane/arrow_left=goto_split:left
+keybind = pane/arrow_down=goto_split:down
+keybind = pane/arrow_up=goto_split:up
+keybind = pane/arrow_right=goto_split:right
+keybind = pane/escape=deactivate_key_table
+keybind = pane/enter=deactivate_key_table
+keybind = pane/ctrl+p=deactivate_key_table
+
+# TAB mode
+keybind = tab/
+keybind = tab/n=new_tab
+keybind = chain=deactivate_key_table
+keybind = tab/h=previous_tab
+keybind = tab/l=next_tab
+keybind = tab/arrow_left=previous_tab
+keybind = tab/arrow_right=next_tab
+keybind = tab/x=close_tab
+keybind = chain=deactivate_key_table
+keybind = tab/escape=deactivate_key_table
+keybind = tab/enter=deactivate_key_table
+keybind = tab/ctrl+t=deactivate_key_table
