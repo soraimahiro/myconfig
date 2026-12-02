@@ -1,0 +1,84 @@
+{{- /* Detect the newest Homebrew GCC (g++-N) at `chezmoi apply` time. */ -}}
+{{- $brew := "/opt/homebrew" -}}
+{{- if eq .chezmoi.arch "amd64" }}{{ $brew = "/usr/local" }}{{ end -}}
+{{- $ver := 0 -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   range glob (printf "%s/bin/g++-[0-9]*" $brew) -}}
+{{-     $v := base . | trimPrefix "g++-" | atoi -}}
+{{-     if gt $v $ver }}{{ $ver = $v }}{{ end -}}
+{{-   end -}}
+{{- end -}}
+{{- $cc := "gcc" -}}
+{{- $cxx := "g++" -}}
+{{- $cxxInc := "" -}}
+{{- $cxxArchInc := "" -}}
+{{- if gt $ver 0 -}}
+{{-   $cc = printf "%s/bin/gcc-%d" $brew $ver -}}
+{{-   $cxx = printf "%s/bin/g++-%d" $brew $ver -}}
+{{-   $cxxInc = printf "%s/opt/gcc/include/c++/%d" $brew $ver -}}
+{{-   range glob (printf "%s/*-apple-darwin*" $cxxInc) }}{{ $cxxArchInc = . }}{{ end -}}
+{{- end -}}
+# 1. Base configuration (Applied to ALL files)
+CompileFlags:
+  Remove:
+    - -fno-semantic-interposition
+    - -march=*
+    - -mtune=*
+    - -fdiagnostics-color=*
+    - -Winvalid-pch
+
+InlayHints:
+  Enabled: No
+
+Completion:
+  AllScopes: Yes
+  HeaderInsertion: IWYU
+  ArgumentLists: Delimiters
+
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: None
+  ClangTidy:
+    Add:
+      - performance-*
+      - bugprone-*
+    Remove:
+      - bugprone-easily-swappable-parameters
+
+Index:
+  Background: Skip
+  StandardLibrary: Yes
+
+# 2. C-only settings (.c, .h)
+---
+If:
+  PathMatch: .*\.c
+CompileFlags:
+  Compiler: {{ $cc }}
+  Add:
+    - -std=c17
+    - -Wall
+    - -Wextra
+
+# 3. C++-only settings (.cpp, .cc, .cxx, .hpp)
+---
+If:
+  PathMatch: .*\.(cpp|cc|cxx|hpp|hh|hxx)
+CompileFlags:
+  Compiler: {{ $cxx }}
+  Add:
+    - -std=c++23
+    - -Wall
+    - -Wextra
+{{- if $cxxInc }}
+    - -isystem{{ $cxxInc }}
+{{- end }}
+{{- if $cxxArchInc }}
+    - -isystem{{ $cxxArchInc }}
+{{- end }}
+  ClangTidy:
+    Add:
+      - modernize-*
+    Remove:
+      - modernize-use-trailing-return-type
+      - modernize-use-emplace
